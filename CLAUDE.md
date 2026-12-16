@@ -140,6 +140,18 @@ npm run migrate:prod
 - 募集が0件の県のページは noindex・sitemap から外す（中身の無いページを検索に出さない）
 - ヘッダー・フッターの「出店募集を探す」はここへ。絞り込みは従来どおり `/search?type=event`
 
+## 出店者の管理（主催者向け）
+
+主催者が LINE・Instagram の DM・Google フォームに散らばっていた出店者とのやり取りを、
+てんむすびだけで済ませられるようにする（2026-12-11 MTG）。画面は `/events/[id]/applications`（「出店者の管理」）。
+
+- 主催者だけのメモ: `EventApplication.organizerNote`。出店者向けの API には返さない（`/api/applications/[id]` は role で出し分け）
+- 一斉連絡: `/api/events/[id]/broadcast`。出店決定（または、やり取り中も含む）の全応募のやり取りに主催者の投稿として載せ、通知・メールも送る
+- まとめて結果を出す: `/api/events/[id]/applications/bulk-status`。状態変更は `src/lib/eventApplicationStatus.ts` に集約（1件ずつの操作も同じ処理）。
+  返事前のスカウト（`kind=scout` で snapshot なし）は、まとめての決定では飛ばす
+- てんむすび外の出店者: `EventOffsiteVendor`（`src/lib/offsiteVendor.ts`）。主催者が手で入れる。出店決定の数は枠の集計に含める。やり取り・決済とはつながらない
+- 主催者本人かの判定は `src/lib/eventOrganizerAccess.ts`（運営は見るだけで、送信・結果の操作はしない）
+
 ## 業種カテゴリ
 
 - 業種カテゴリは `src/lib/constants.ts` の `VENDOR_CATEGORIES` / `VENDOR_CATEGORY_LABELS` に一元化。新規登録・編集・検索・トップは全てこの定数を参照する（ハードコードしない）。

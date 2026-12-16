@@ -38,6 +38,7 @@ import {
   type CancelPreview,
 } from "@/components/events/CancellationPanel";
 import { PolicyAgreement } from "@/components/events/PolicyAgreement";
+import { OrganizerNoteEditor } from "@/components/events/OrganizerNoteEditor";
 import type { ApplicationSnapshot } from "@/lib/eventApplicationSnapshot";
 import { formatFee, formatEventDate } from "@/lib/eventFormat";
 import { sumSelectedFees } from "@/lib/eventFeeTiers";
@@ -51,6 +52,7 @@ interface ThreadData {
     status: string;
     documentRequestedAt: string | null;
     createdAt: string;
+    organizerNote: string | null;
     store: { id: string; name: string; category: string | null };
     event: {
       id: string;
@@ -232,7 +234,7 @@ export default function ApplicationThreadPage({
             className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-6"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
-            {isOrganizer ? "応募一覧に戻る" : "応募した募集に戻る"}
+            {isOrganizer ? "出店者の管理に戻る" : "応募した募集に戻る"}
           </Link>
 
           {/* 見出し */}
@@ -289,6 +291,18 @@ export default function ApplicationThreadPage({
               </div>
             </CardContent>
           </Card>
+
+          {/* 主催者だけのメモ */}
+          {isOrganizer && (
+            <Card className="mb-4 rounded-2xl border-0 shadow-sm">
+              <CardContent className="p-5">
+                <OrganizerNoteEditor
+                  applicationId={application.id}
+                  initialNote={application.organizerNote}
+                />
+              </CardContent>
+            </Card>
+          )}
 
           {/* 書類の開示 */}
           <div className="mb-4">

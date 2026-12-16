@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth, isAdmin } from "@/lib/auth";
+import { auth } from "@/lib/auth";
+import { loadEventForOrganizer } from "@/lib/eventOrganizerAccess";
 import { prisma } from "@/lib/prisma";
 import { checkFit } from "@/lib/eventApplicationSnapshot";
 import { createNotification } from "@/lib/notifications";
@@ -14,18 +15,6 @@ import { createNotification } from "@/lib/notifications";
  * スカウトの時点では出店内容のスナップショットを作らない。何を出すか・火気を
  * 何台使うかはイベントごとに変わるので、出店者が受けると決めてから入力してもらう。
  */
-
-async function loadEventForOrganizer(eventId: string, userId: string) {
-  const event = await prisma.event.findUnique({
-    where: { id: eventId },
-    include: { organizer: { select: { id: true, userId: true, orgName: true } } },
-  });
-  if (!event) return { error: "募集が見つかりません", status: 404 as const };
-  if (event.organizer.userId !== userId && !(await isAdmin(userId))) {
-    return { error: "権限がありません", status: 403 as const };
-  }
-  return { event };
-}
 
 // GET: スカウトできる出店者の候補
 export async function GET(

@@ -618,6 +618,20 @@ async function main() {
       "endAt" DATETIME NOT NULL,
       CONSTRAINT "EventListingDate_listingId_fkey" FOREIGN KEY ("listingId") REFERENCES "EventListing" ("id") ON DELETE CASCADE ON UPDATE CASCADE
     )`,
+    // ---- てんむすび外の出店者（2026-12-11 MTG） ----
+    `CREATE TABLE IF NOT EXISTS "EventOffsiteVendor" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "eventId" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "category" TEXT,
+      "channel" TEXT,
+      "contact" TEXT,
+      "status" TEXT NOT NULL DEFAULT 'contacting',
+      "note" TEXT,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "EventOffsiteVendor_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "Event" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    )`,
   ];
 
   // Execute creates
@@ -724,6 +738,7 @@ async function main() {
     if (!colNames.has("policyVersion")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "policyVersion" TEXT');
     if (!colNames.has("vendorPolicyAgreedAt")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "vendorPolicyAgreedAt" DATETIME');
     if (!colNames.has("organizerPolicyAgreedAt")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "organizerPolicyAgreedAt" DATETIME');
+    if (!colNames.has("organizerNote")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "organizerNote" TEXT');
   }
 
   // Check EventPayment table for missing columns
@@ -858,6 +873,7 @@ async function main() {
     'CREATE UNIQUE INDEX IF NOT EXISTS "EventApplication_eventId_storeId_key" ON "EventApplication"("eventId", "storeId")',
     'CREATE INDEX IF NOT EXISTS "EventApplication_eventId_status_idx" ON "EventApplication"("eventId", "status")',
     'CREATE INDEX IF NOT EXISTS "EventApplication_storeId_idx" ON "EventApplication"("storeId")',
+    'CREATE INDEX IF NOT EXISTS "EventOffsiteVendor_eventId_idx" ON "EventOffsiteVendor"("eventId")',
     'CREATE INDEX IF NOT EXISTS "EventApplicationMessage_applicationId_createdAt_idx" ON "EventApplicationMessage"("applicationId", "createdAt")',
     'CREATE UNIQUE INDEX IF NOT EXISTS "EventApplicationDocument_applicationId_documentId_key" ON "EventApplicationDocument"("applicationId", "documentId")',
     'CREATE INDEX IF NOT EXISTS "EventApplicationDocument_applicationId_idx" ON "EventApplicationDocument"("applicationId")',

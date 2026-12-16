@@ -106,6 +106,8 @@ export async function GET(
         confirmedAt: application.confirmedAt,
         closedAt: application.closedAt,
         createdAt: application.createdAt,
+        // 主催者だけのメモ。出店者には返さない
+        organizerNote: role === "vendor" ? null : application.organizerNote,
         store: {
           id: application.store.id,
           name: application.store.name,
