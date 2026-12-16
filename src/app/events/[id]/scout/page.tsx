@@ -145,7 +145,7 @@ export default function ScoutPage({ params }: { params: Promise<{ id: string }> 
             className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-6"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
-            応募一覧に戻る
+            出店者の管理に戻る
           </Link>
 
           <div className="mb-6">

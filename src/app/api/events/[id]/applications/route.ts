@@ -71,6 +71,7 @@ export async function GET(
           !!a.lastMessageAt &&
           (!a.organizerLastReadAt || a.lastMessageAt > a.organizerLastReadAt),
         documentRequestedAt: a.documentRequestedAt,
+        organizerNote: a.organizerNote,
         disclosureCount: a._count.disclosures,
         messageCount: a._count.messages,
         store: a.store,
@@ -79,15 +80,22 @@ export async function GET(
       };
     });
 
+    // てんむすびの外で決まった店も枠を使うので、出店決定の数に含める
+    const offsiteConfirmed = await prisma.eventOffsiteVendor.count({
+      where: { eventId, status: "confirmed" },
+    });
+
     const stats = {
       total: rows.length,
       open: rows.filter((r) => r.status === "open").length,
-      confirmed: rows.filter((r) => r.status === "confirmed").length,
+      confirmed: rows.filter((r) => r.status === "confirmed").length + offsiteConfirmed,
       rejected: rows.filter((r) => r.status === "rejected").length,
       slots: event.slots,
     };
 
     return NextResponse.json({
+      // 一斉連絡・まとめての結果は主催者本人だけが行える（運営は見るだけ）
+      isOwner: event.organizer.userId === session.user.id,
       event: {
         id: event.id,
         title: event.title,
@@ -98,7 +106,9 @@ export async function GET(
         fireAllowed: event.fireAllowed,
         spaceWidthM: event.spaceWidthM,
         spaceDepthM: event.spaceDepthM,
+        weatherRefundPercent: event.weatherRefundPercent,
       },
+      paymentsEnabled: EVENT_PAYMENTS_ENABLED,
       applications: rows,
       stats,
     });

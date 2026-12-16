@@ -762,6 +762,7 @@ model Event {
   feeOptions   EventFeeOption[]
   favorites    EventFavorite[]
   applications EventApplication[]
+  offsiteVendors EventOffsiteVendor[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -867,6 +868,9 @@ model EventApplication {
   vendorLastReadAt   DateTime?
   organizerLastReadAt DateTime?
 
+  // 主催者だけが見るメモ（「どこまで話したか」など。2026-12-11 MTG）。出店者には返さない
+  organizerNote String?
+
   messages     EventApplicationMessage[]
   disclosures  EventApplicationDocument[]
   payments     EventPayment[]
@@ -878,6 +882,27 @@ model EventApplication {
   @@unique([eventId, storeId])
   @@index([eventId, status])
   @@index([storeId])
+}
+
+// てんむすびの外（LINE・Instagram の DM・電話など）で集めた出店者。
+// 主催者が手で入れ、応募と同じ一覧で「誰が出るか」を管理できるようにする（2026-12-11 MTG）。
+// やり取り・書類・決済はつながらない。連絡先は主催者だけが見る。
+model EventOffsiteVendor {
+  id      String @id @default(cuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  name     String
+  category String?
+  channel  String? // "line" | "instagram" | "phone" | "email" | "other"
+  contact  String? // アカウント名・電話番号など
+  status   String  @default("contacting") // "contacting"（声かけ中） | "considering"（検討中） | "confirmed"（出店決定） | "declined"（辞退・見送り）
+  note     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId])
 }
 
 model EventApplicationMessage {
