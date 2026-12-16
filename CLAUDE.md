@@ -152,6 +152,16 @@ npm run migrate:prod
 - てんむすび外の出店者: `EventOffsiteVendor`（`src/lib/offsiteVendor.ts`）。主催者が手で入れる。出店決定の数は枠の集計に含める。やり取り・決済とはつながらない
 - 主催者本人かの判定は `src/lib/eventOrganizerAccess.ts`（運営は見るだけで、送信・結果の操作はしない）
 
+## 開催後アンケート
+
+開催後に出店者へ客数・売上の感触・出店料の感じ方を聞き、主催者が次回の出店料や呼ぶ店を決める材料にする（2026-12-11 MTG）。
+
+- 回答は `EventSurveyResponse`（出店決定の応募ごとに1件）。売上は金額ではなく幅で聞き、答えなくてもよい。回答は店名つきで主催者に見える
+- 依頼は `/api/cron/event-surveys`（毎日 9:00 JST）が、終了から6時間〜7日の募集に1回だけ送る（`Event.surveyRequestedAt`）。主催者が画面から先に送ることもできる
+- 受付は開催終了から30日間。期間中は書き直せる
+- 選択肢・検証・集計は `src/lib/eventSurveyOptions.ts`（画面からも読むので DB・メールの処理を置かない）。依頼の送信は `src/lib/eventSurvey.ts`
+- 画面: 出店者 `/events/applications/[id]/survey`、主催者 `/events/[id]/survey`（業種ごとの集計つき）
+
 ## 業種カテゴリ
 
 - 業種カテゴリは `src/lib/constants.ts` の `VENDOR_CATEGORIES` / `VENDOR_CATEGORY_LABELS` に一元化。新規登録・編集・検索・トップは全てこの定数を参照する（ハードコードしない）。

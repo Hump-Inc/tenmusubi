@@ -100,6 +100,7 @@ export async function GET(
         id: event.id,
         title: event.title,
         startAt: event.startAt,
+        endAt: event.endAt,
         slots: event.slots,
         powerAvailable: event.powerAvailable,
         powerWatt: event.powerWatt,

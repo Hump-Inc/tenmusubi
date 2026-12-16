@@ -18,6 +18,7 @@ import {
   ChevronUp,
   NotebookPen,
   CheckSquare,
+  ClipboardList,
 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -104,6 +105,7 @@ export default function EventApplicationsPage({
   const [paymentsEnabled, setPaymentsEnabled] = useState(false);
   const [weatherRefundPercent, setWeatherRefundPercent] = useState<number | null>(null);
   const [offsite, setOffsite] = useState<OffsiteVendor[]>([]);
+  const [eventEnded, setEventEnded] = useState(false);
 
   // まとめて結果を出す（Google フォーム型の選考の置き換え。2026-12-11 MTG）
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -129,6 +131,7 @@ export default function EventApplicationsPage({
       setIsOwner(data.isOwner === true);
       setPaymentsEnabled(data.paymentsEnabled === true);
       setWeatherRefundPercent(data.event.weatherRefundPercent ?? null);
+      setEventEnded(new Date(data.event.endAt) <= new Date());
       if (offRes.ok) setOffsite((await offRes.json()).vendors);
       setSelected(new Set());
     } catch {
@@ -231,6 +234,14 @@ export default function EventApplicationsPage({
               <p className="text-sm text-gray-600 mt-1 truncate">{eventTitle}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {eventEnded && (
+                <Button size="sm" variant="outline" className="rounded-full" asChild>
+                  <Link href={`/events/${id}/survey`}>
+                    <ClipboardList className="mr-1 h-4 w-4" />
+                    開催後アンケート
+                  </Link>
+                </Button>
+              )}
               {isOwner && (
                 <BroadcastDialog
                   eventId={id}

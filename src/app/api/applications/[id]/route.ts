@@ -87,6 +87,12 @@ export async function GET(
             }))
         : null;
 
+    // 開催後アンケートに答え済みか（入口の文言を変えるだけなので有無だけ返す）
+    const surveyAnswered =
+      application.status === "confirmed"
+        ? (await prisma.eventSurveyResponse.count({ where: { applicationId: id } })) > 0
+        : false;
+
     // 開いた時点で既読にする
     const field = readFieldFor(role);
     if (field) {
@@ -137,6 +143,7 @@ export async function GET(
       cancellation,
       cancelPreview,
       paymentsEnabled: EVENT_PAYMENTS_ENABLED,
+      surveyAnswered,
     });
   } catch (error) {
     console.error("Application GET error:", error);
