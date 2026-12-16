@@ -875,6 +875,12 @@ model EventApplication {
   // 主催者だけが見るメモ（「どこまで話したか」など。2026-12-11 MTG）。出店者には返さない
   organizerNote String?
 
+  // 出店予定のお店としてイベントのページ・店のページに載せない（出店者が選ぶ。既定は載せる）。
+  // 「気になっていた店が来る」が来場の理由になるため（2026-12-11 MTG。src/lib/eventLineup.ts）
+  lineupHidden   Boolean   @default(false)
+  // お気に入りに入れている人へ出店を知らせた時刻。1つの応募につき1回だけ送る
+  fansNotifiedAt DateTime?
+
   messages     EventApplicationMessage[]
   disclosures  EventApplicationDocument[]
   payments     EventPayment[]

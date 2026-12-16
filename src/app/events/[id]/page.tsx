@@ -45,6 +45,8 @@ import { CancelEventButton } from "@/components/events/CancelEventButton";
 import { EventDeletionRequest } from "@/components/events/EventDeletionRequest";
 import { OrganizerFollowButton } from "@/components/events/OrganizerFollowButton";
 import { EventFavoriteButton } from "@/components/events/EventFavoriteButton";
+import { EventLineup } from "@/components/events/EventLineup";
+import { getEventLineup } from "@/lib/eventLineup";
 import { cityFromAddress, eventJsonLd, jsonLdString } from "@/lib/eventListing";
 import { siteUrl } from "@/lib/siteUrl";
 
@@ -142,7 +144,7 @@ export default async function EventDetailPage({
 
   // 主催者の情報は募集ページの中で完結させる（単独の主催者ページは作らない、2026-08-27 決定）。
   const now = new Date();
-  const [followerCount, myFollow, otherOpenEvents, pastEvents, organizerRecord] = await Promise.all([
+  const [followerCount, myFollow, otherOpenEvents, pastEvents, organizerRecord, lineup] = await Promise.all([
     prisma.organizerFollow.count({ where: { organizerId: event.organizer.id } }),
     viewerId
       ? prisma.organizerFollow.findUnique({
@@ -184,6 +186,8 @@ export default async function EventDetailPage({
         })
       : [],
     getOrganizerRecord(event.organizer.id, now),
+    // 出店予定のお店（下書き・中止の募集では空になる）
+    getEventLineup(event.id),
   ]);
 
   // 中止したときに知らせが届く出店者の数。確認ダイアログで主催者に見せる。
@@ -452,6 +456,15 @@ export default async function EventDetailPage({
               </p>
             </section>
           )}
+
+          <EventLineup
+            stores={lineup}
+            imageHref={
+              isOwner || myApplication?.status === "confirmed"
+                ? `/events/${event.id}/lineup-image`
+                : undefined
+            }
+          />
 
           {requiredDocuments.length > 0 && (
             <section className="rounded-2xl bg-white p-5 shadow-sm sm:p-6 mb-4">

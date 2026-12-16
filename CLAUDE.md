@@ -162,6 +162,20 @@ npm run migrate:prod
 - 選択肢・検証・集計は `src/lib/eventSurveyOptions.ts`（画面からも読むので DB・メールの処理を置かない）。依頼の送信は `src/lib/eventSurvey.ts`
 - 画面: 出店者 `/events/applications/[id]/survey`、主催者 `/events/[id]/survey`（業種ごとの集計つき）
 
+## 出店予定のお店（集客の補助）
+
+来場者の多くは「気になっていた店が来るから」来る。どの店が出るかを、その店のファンに届ける（2026-12-11 MTG）。処理は `src/lib/eventLineup.ts`。
+
+- 出店決定の応募は、既定でイベントのページ（`/events/[id]` の「出店予定のお店」）と店のページ（「出店予定」）に載る。
+  出店者がやり取りの画面で外せる（`EventApplication.lineupHidden`）。応募画面でも載ることを伝えている
+- 載せるのは、募集が公開中か締切済みで中止していないとき、かつ店が公開（`isActive`）のときだけ
+- 出店が決まると、店をお気に入りに入れている人へ通知する（`notifyStoreFans`、1応募1回・`fansNotifiedAt`）。
+  店の持ち主と主催者には送らない。通知の種類は `event`（通知設定「フォロー中の主催者・お気に入りの店のお知らせ」）
+- 告知用の画像: `/events/[id]/lineup-image`（1080×1350、`next/og`）。出店予定のお店を1枚にまとめる。リンクは主催者と出店決定の出店者にだけ出す。
+  字体の取り寄せは `src/lib/ogFont.ts`（開催カレンダーのサムネイルと共通）
+- スカウトの候補の並び: フォロー中 → 地元（同じ市町村・同じ県・出店可能な県）→ 人気・実績（てんむすびでの出店回数・お気に入り・レビュー・チェックイン）。
+  判定は `src/lib/scoutRanking.ts`。市町村は募集の住所から `cityFromAddress` で取る（千葉県の市町村のみ）
+
 ## 業種カテゴリ
 
 - 業種カテゴリは `src/lib/constants.ts` の `VENDOR_CATEGORIES` / `VENDOR_CATEGORY_LABELS` に一元化。新規登録・編集・検索・トップは全てこの定数を参照する（ハードコードしない）。

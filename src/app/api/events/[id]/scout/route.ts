@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { loadEventForOrganizer } from "@/lib/eventOrganizerAccess";
+import { cityFromAddress } from "@/lib/eventListing";
+import { compareCandidates, localLevel, popularityScore } from "@/lib/scoutRanking";
+
+// 並べ替えてから絞るので、候補は多めに取る
+const FETCH_LIMIT = 300;
+const RETURN_LIMIT = 40;
 import { prisma } from "@/lib/prisma";
 import { checkFit } from "@/lib/eventApplicationSnapshot";
 import { createNotification } from "@/lib/notifications";
@@ -61,7 +67,18 @@ export async function GET(
           area: true,
           description: true,
           ownerId: true,
+          availableAreas: true,
           images: { where: { isDraft: false }, orderBy: { order: "asc" }, take: 1 },
+          _count: {
+            select: {
+              storeFavorites: true,
+              checkIns: true,
+              storeReviews: true,
+              eventApplications: {
+                where: { status: "confirmed", event: { endAt: { lt: new Date() }, cancelledAt: null } },
+              },
+            },
+          },
           applicationProfile: {
             select: {
               powerWatt: true,
@@ -76,7 +93,7 @@ export async function GET(
           },
         },
         orderBy: { createdAt: "desc" },
-        take: 40,
+        take: FETCH_LIMIT,
       }),
       prisma.eventApplication.findMany({
         where: { eventId },
@@ -93,10 +110,25 @@ export async function GET(
 
     const byStore = new Map(existing.map((a) => [a.storeId, a]));
 
+    // 地元かどうか: 募集の住所（無ければ会場名）から市町村を取り出して比べる
+    const eventPlace = {
+      area: event.area,
+      city: cityFromAddress(event.address) ?? cityFromAddress(event.venueName),
+    };
+
     const candidates = stores.map((s) => {
       const p = s.applicationProfile;
       const already = byStore.get(s.id);
+      const signals = {
+        favorites: s._count.storeFavorites,
+        checkIns: s._count.checkIns,
+        reviews: s._count.storeReviews,
+        pastEvents: s._count.eventApplications,
+      };
       return {
+        local: localLevel(s, eventPlace),
+        signals,
+        score: popularityScore(signals),
         id: s.id,
         name: s.name,
         category: s.category,
@@ -124,12 +156,12 @@ export async function GET(
       };
     });
 
-    // フォローしてくれている店舗を先に出す。話が早い相手から声をかけられるように。
-    candidates.sort((a, b) => Number(b.follows) - Number(a.follows));
+    // フォローしてくれている店舗 → 地元の店 → 人気・実績のある店の順（src/lib/scoutRanking.ts）
+    candidates.sort(compareCandidates);
 
     return NextResponse.json({
       event: { id: event.id, title: event.title, slots: event.slots },
-      candidates,
+      candidates: candidates.slice(0, RETURN_LIMIT),
     });
   } catch (error) {
     console.error("Scout candidates GET error:", error);

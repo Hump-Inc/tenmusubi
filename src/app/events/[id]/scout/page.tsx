@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/select";
 import { FitBadges } from "@/components/events/ApplicantSpecList";
 import { SEARCH_CATEGORIES, AREAS } from "@/lib/constants";
+import { LOCAL_LABEL, type LocalLevel, type PopularitySignals } from "@/lib/scoutRanking";
 
 interface Candidate {
   id: string;
@@ -49,6 +50,8 @@ interface Candidate {
   image: string | null;
   hasApplicationProfile: boolean;
   follows: boolean;
+  local: LocalLevel;
+  signals: PopularitySignals;
   fit: { label: string; ok: boolean; detail: string }[];
   existing: { id: string; kind: string; status: string } | null;
 }
@@ -158,6 +161,10 @@ export default function ScoutPage({ params }: { params: Promise<{ id: string }> 
               応募を待たずに、こちらから出店をお願いできます。送るとやり取りが始まり、
               出店者が受けると出店内容が届きます。
             </p>
+            <p className="text-xs text-gray-500 mt-2">
+              この募集元をフォローしている店、地元の店（同じ市町村・同じ県）、てんむすびでの出店回数やお気に入りが多い店の順に並べています。
+              地元で人気の店を呼ぶと、その店のお客さんが来てくれます。
+            </p>
           </div>
 
           {error && (
@@ -241,6 +248,11 @@ export default function ScoutPage({ params }: { params: Promise<{ id: string }> 
                             この募集元をフォロー中
                           </Badge>
                         )}
+                        {c.local && (
+                          <Badge className="bg-green-100 text-green-700 hover:bg-green-100 text-[11px] font-normal">
+                            地元・{LOCAL_LABEL[c.local]}
+                          </Badge>
+                        )}
                         {!c.hasApplicationProfile && (
                           <Badge variant="outline" className="text-[11px] font-normal">
                             出店申込情報が未登録
@@ -250,6 +262,18 @@ export default function ScoutPage({ params }: { params: Promise<{ id: string }> 
                       <p className="mt-0.5 text-xs text-gray-600">
                         {[c.category, c.area].filter(Boolean).join(" ・ ") || "未設定"}
                       </p>
+                      {/* 人気・実績の手がかり。0 のものは出さない */}
+                      {(() => {
+                        const parts = [
+                          c.signals.pastEvents > 0 && `てんむすびで出店 ${c.signals.pastEvents}回`,
+                          c.signals.favorites > 0 && `お気に入り ${c.signals.favorites}人`,
+                          c.signals.reviews > 0 && `レビュー ${c.signals.reviews}件`,
+                          c.signals.checkIns > 0 && `チェックイン ${c.signals.checkIns}件`,
+                        ].filter(Boolean);
+                        return parts.length > 0 ? (
+                          <p className="mt-0.5 text-xs text-orange-700">{parts.join(" ・ ")}</p>
+                        ) : null;
+                      })()}
                       {c.fit.length > 0 && (
                         <div className="mt-2">
                           <FitBadges fit={c.fit} />
