@@ -114,6 +114,7 @@ export async function GET(
         createdAt: application.createdAt,
         // 主催者だけのメモ。出店者には返さない
         organizerNote: role === "vendor" ? null : application.organizerNote,
+        lineupHidden: application.lineupHidden,
         store: {
           id: application.store.id,
           name: application.store.name,

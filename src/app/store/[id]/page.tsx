@@ -20,6 +20,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Truck,
+  CalendarDays,
 } from "lucide-react";
 import { Instagram, Twitter } from "lucide-react";
 import { Header } from "@/components/layout/Header";
@@ -29,6 +30,16 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { formatEventDate } from "@/lib/eventFormat";
+
+interface UpcomingEvent {
+  id: string;
+  title: string;
+  startAt: string;
+  endAt: string;
+  venueName: string;
+  area: string;
+}
 
 interface StoreData {
   id: string;
@@ -94,6 +105,16 @@ function StoreDetailContent({
   const [isFavorite, setIsFavorite] = useState(false);
   const [isFavoriteLoading, setIsFavoriteLoading] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  // これからの出店予定。ファンが「次はどこで会えるか」を知るためのもの（2026-12-11 MTG）
+  const [upcoming, setUpcoming] = useState<UpcomingEvent[]>([]);
+
+  useEffect(() => {
+    if (isDraftPreview) return;
+    fetch(`/api/stores/${id}/upcoming-events`)
+      .then((res) => (res.ok ? res.json() : { events: [] }))
+      .then((data) => setUpcoming(data.events ?? []))
+      .catch(() => {});
+  }, [id, isDraftPreview]);
 
   const galleryImages = store?.images?.length
     ? store.images.map((img: { url: string }) => img.url)
@@ -570,6 +591,34 @@ function StoreDetailContent({
                       </div>
                     </>
                   )}
+
+                {/* 出店予定（てんむすびで出店が決まったイベント） */}
+                {upcoming.length > 0 && (
+                  <>
+                    <Separator />
+                    <div>
+                      <h2 className="text-lg font-semibold mb-4">出店予定</h2>
+                      <ul className="space-y-2">
+                        {upcoming.map((e) => (
+                          <li key={e.id}>
+                            <Link
+                              href={`/events/${e.id}`}
+                              className="flex items-start gap-3 rounded-xl border border-gray-100 p-3 hover:border-orange-200"
+                            >
+                              <CalendarDays className="h-5 w-5 shrink-0 text-orange-500 mt-0.5" />
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium text-gray-900">{e.title}</p>
+                                <p className="text-xs text-gray-500">
+                                  {formatEventDate(e.startAt, e.endAt)} ・ {e.area} {e.venueName}
+                                </p>
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                )}
 
                 {/* 出店カレンダー */}
                 {store.calendarImageUrl && (

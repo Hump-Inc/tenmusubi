@@ -2,6 +2,7 @@ import { prisma } from "./prisma";
 import { createNotification } from "./notifications";
 import { EVENT_PAYMENTS_ENABLED } from "./constants";
 import { CANCELLATION_POLICY_VERSION } from "./cancellationPolicy";
+import { notifyStoreFans } from "./eventLineup";
 
 /**
  * 応募の成立・見送り・取り下げ。
@@ -117,6 +118,13 @@ export async function changeApplicationStatus(
       body: note || label,
       link: `/events/applications/${application.id}`,
     }).catch((e) => console.error("Application status notification error:", e));
+  }
+
+  // 出店が決まったら、その店をお気に入りに入れている人へ知らせる（src/lib/eventLineup.ts）
+  if (next === "confirmed") {
+    await notifyStoreFans(application.id).catch((e) =>
+      console.error("Store fan notification error:", e)
+    );
   }
 
   return true;

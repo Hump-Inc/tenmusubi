@@ -805,6 +805,12 @@ export default function ApplyPage({ params }: { params: Promise<{ id: string }> 
                 />
               )}
 
+              {/* 出店予定として載ることを先に伝える（2026-12-11 MTG。あとで外せる） */}
+              <p className="text-xs text-gray-500">
+                出店が決まると、店名がイベントのページと店のページに「出店予定」として載り、
+                店をお気に入りに入れている人にもお知らせが届きます。載せたくない場合は、決定後のやり取りの画面から外せます。
+              </p>
+
               <Button
                 type="submit"
                 size="lg"

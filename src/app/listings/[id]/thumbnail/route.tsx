@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { prisma } from "@/lib/prisma";
 import { jst } from "@/lib/eventFormat";
 import { nextListingDate } from "@/lib/eventListing";
+import { loadZenMaruGothic as loadFont } from "@/lib/ogFont";
 
 /**
  * 運営が載せたイベントのサムネイル（1200×630）。
@@ -16,25 +17,6 @@ const md = (d: Date) => {
   const j = jst(d);
   return `${j.month}/${j.day}(${WEEK[j.weekday]})`;
 };
-
-/**
- * サイトと同じ Zen Maru Gothic を、画像に使う文字だけ取り寄せる。
- * 日本語の全字形を持つと数MBになるので、Google Fonts の text= で必要な字だけにする。
- * 取れなかったときは null（既定の字体で描く）。
- */
-async function loadFont(text: string): Promise<ArrayBuffer | null> {
-  try {
-    const css = await fetch(
-      `https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&text=${encodeURIComponent(text)}`
-    ).then((r) => r.text());
-    const url = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)?.[1];
-    if (!url) return null;
-    const res = await fetch(url);
-    return res.ok ? await res.arrayBuffer() : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

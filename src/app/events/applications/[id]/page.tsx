@@ -40,6 +40,7 @@ import {
 } from "@/components/events/CancellationPanel";
 import { PolicyAgreement } from "@/components/events/PolicyAgreement";
 import { OrganizerNoteEditor } from "@/components/events/OrganizerNoteEditor";
+import { LineupToggle } from "@/components/events/LineupToggle";
 import type { ApplicationSnapshot } from "@/lib/eventApplicationSnapshot";
 import { formatFee, formatEventDate } from "@/lib/eventFormat";
 import { sumSelectedFees } from "@/lib/eventFeeTiers";
@@ -55,6 +56,7 @@ interface ThreadData {
     documentRequestedAt: string | null;
     createdAt: string;
     organizerNote: string | null;
+    lineupHidden: boolean;
     store: { id: string; name: string; category: string | null };
     event: {
       id: string;
@@ -414,6 +416,12 @@ export default function ApplicationThreadPage({
                   <p className="text-sm text-green-800 mt-1">
                     当日の詳細は、このやり取りで確認してください。
                   </p>
+                  {role === "vendor" && new Date(application.event.endAt) > new Date() && (
+                    <LineupToggle
+                      applicationId={application.id}
+                      initialHidden={application.lineupHidden}
+                    />
+                  )}
                   {/* 開催後アンケート（2026-12-11 MTG）。開催が終わってから出す */}
                   {new Date(application.event.endAt) <= new Date() && role !== "admin" && (
                     <Button size="sm" variant="outline" className="mt-3 rounded-full bg-white" asChild>

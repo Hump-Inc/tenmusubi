@@ -526,6 +526,9 @@ async function main() {
       "lastMessageAt" DATETIME,
       "vendorLastReadAt" DATETIME,
       "organizerLastReadAt" DATETIME,
+      "organizerNote" TEXT,
+      "lineupHidden" BOOLEAN NOT NULL DEFAULT false,
+      "fansNotifiedAt" DATETIME,
       "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT "EventApplication_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "Event" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
@@ -756,6 +759,8 @@ async function main() {
     if (!colNames.has("vendorPolicyAgreedAt")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "vendorPolicyAgreedAt" DATETIME');
     if (!colNames.has("organizerPolicyAgreedAt")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "organizerPolicyAgreedAt" DATETIME');
     if (!colNames.has("organizerNote")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "organizerNote" TEXT');
+    if (!colNames.has("lineupHidden")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "lineupHidden" BOOLEAN NOT NULL DEFAULT false');
+    if (!colNames.has("fansNotifiedAt")) alterStatements.push('ALTER TABLE "EventApplication" ADD COLUMN "fansNotifiedAt" DATETIME');
   }
 
   // Check EventPayment table for missing columns

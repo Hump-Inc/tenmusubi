@@ -123,8 +123,8 @@ export default function NotificationSettingsPage() {
     {
       key: "events" as const,
       icon: CalendarDays,
-      label: "フォロー中の主催者の新着募集",
-      description: "フォローしている主催者が新しい募集を公開した際にメールで通知します",
+      label: "フォロー中の主催者・お気に入りの店のお知らせ",
+      description: "フォローしている主催者が新しい募集を公開した際や、お気に入りの店の出店が決まった際にメールで通知します",
     },
     {
       key: "marketing" as const,
