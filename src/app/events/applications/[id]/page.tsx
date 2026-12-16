@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import {
+  ClipboardList,
   ArrowLeft,
   Loader2,
   CalendarDays,
@@ -46,6 +47,7 @@ import { rainPolicyLabel, decisionDeadlineLabel, weatherRefundLabel } from "@/li
 
 interface ThreadData {
   role: "vendor" | "organizer" | "admin";
+  surveyAnswered?: boolean;
   application: {
     id: string;
     kind: string;
@@ -412,6 +414,25 @@ export default function ApplicationThreadPage({
                   <p className="text-sm text-green-800 mt-1">
                     当日の詳細は、このやり取りで確認してください。
                   </p>
+                  {/* 開催後アンケート（2026-12-11 MTG）。開催が終わってから出す */}
+                  {new Date(application.event.endAt) <= new Date() && role !== "admin" && (
+                    <Button size="sm" variant="outline" className="mt-3 rounded-full bg-white" asChild>
+                      <Link
+                        href={
+                          isOrganizer
+                            ? `/events/${application.event.id}/survey`
+                            : `/events/applications/${application.id}/survey`
+                        }
+                      >
+                        <ClipboardList className="mr-1.5 h-4 w-4" />
+                        {isOrganizer
+                          ? "開催後アンケートの結果を見る"
+                          : data.surveyAnswered
+                            ? "開催後アンケートの回答を見直す"
+                            : "開催後アンケートに答える"}
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

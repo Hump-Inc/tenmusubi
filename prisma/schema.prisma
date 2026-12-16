@@ -744,6 +744,9 @@ model Event {
   // 中止判断の期限が近いことを主催者へ知らせた時刻。1募集1回だけ送るための印。
   weatherRemindedAt         DateTime?
 
+  // 開催後アンケートの依頼を出店者へ送った時刻（src/lib/eventSurvey.ts。2026-12-11 MTG）
+  surveyRequestedAt DateTime?
+
   status      String    @default("draft") // "draft" | "published" | "closed" | "cancelled"
   publishedAt DateTime?
   // 中止した時刻と理由。主催者都合の取り消しの回数を募集ページに出すために残す
@@ -763,6 +766,7 @@ model Event {
   favorites    EventFavorite[]
   applications EventApplication[]
   offsiteVendors EventOffsiteVendor[]
+  surveyResponses EventSurveyResponse[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -875,6 +879,7 @@ model EventApplication {
   disclosures  EventApplicationDocument[]
   payments     EventPayment[]
   cancellation EventCancellation?
+  surveyResponse EventSurveyResponse?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -898,6 +903,29 @@ model EventOffsiteVendor {
   contact  String? // アカウント名・電話番号など
   status   String  @default("contacting") // "contacting"（声かけ中） | "considering"（検討中） | "confirmed"（出店決定） | "declined"（辞退・見送り）
   note     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId])
+}
+
+// 開催後アンケートの回答（出店が決まった応募ごとに1件）。主催者が次回の出店料や
+// 出店者の組み合わせを決める材料にする（2026-12-11 MTG）。回答は店名つきで主催者に見える。
+// 選択肢の定義は src/lib/eventSurvey.ts
+model EventSurveyResponse {
+  id            String           @id @default(cuid())
+  applicationId String           @unique
+  application   EventApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  eventId       String
+  event         Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  customerCount Int? // おおよその客数・販売数
+  salesBand     String? // 売上の目安（幅）。答えない場合は null
+  turnout       String // 集客は期待と比べて: "much_less" | "less" | "as_expected" | "more" | "much_more"
+  feeFeeling    String // 出店料について: "cheap" | "fair" | "expensive"
+  wantAgain     String // 次回も出店したいか: "yes" | "maybe" | "no"
+  comment       String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

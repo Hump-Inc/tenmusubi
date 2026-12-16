@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/event-payouts",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/event-surveys",
+      "schedule": "0 0 * * *"
     }
   ]
 }

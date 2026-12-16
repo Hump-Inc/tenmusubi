@@ -632,6 +632,22 @@ async function main() {
       "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT "EventOffsiteVendor_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "Event" ("id") ON DELETE CASCADE ON UPDATE CASCADE
     )`,
+    // ---- 開催後アンケート（2026-12-11 MTG） ----
+    `CREATE TABLE IF NOT EXISTS "EventSurveyResponse" (
+      "id" TEXT NOT NULL PRIMARY KEY,
+      "applicationId" TEXT NOT NULL,
+      "eventId" TEXT NOT NULL,
+      "customerCount" INTEGER,
+      "salesBand" TEXT,
+      "turnout" TEXT NOT NULL,
+      "feeFeeling" TEXT NOT NULL,
+      "wantAgain" TEXT NOT NULL,
+      "comment" TEXT,
+      "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "EventSurveyResponse_applicationId_fkey" FOREIGN KEY ("applicationId") REFERENCES "EventApplication" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+      CONSTRAINT "EventSurveyResponse_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "Event" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    )`,
   ];
 
   // Execute creates
@@ -700,6 +716,7 @@ async function main() {
     if (!colNames.has("weatherDecisionDaysBefore")) alterStatements.push('ALTER TABLE "Event" ADD COLUMN "weatherDecisionDaysBefore" INTEGER');
     if (!colNames.has("weatherDecisionHour")) alterStatements.push('ALTER TABLE "Event" ADD COLUMN "weatherDecisionHour" INTEGER');
     if (!colNames.has("weatherRefundPercent")) alterStatements.push('ALTER TABLE "Event" ADD COLUMN "weatherRefundPercent" INTEGER');
+    if (!colNames.has("surveyRequestedAt")) alterStatements.push('ALTER TABLE "Event" ADD COLUMN "surveyRequestedAt" DATETIME');
     if (!colNames.has("weatherRemindedAt")) alterStatements.push('ALTER TABLE "Event" ADD COLUMN "weatherRemindedAt" DATETIME');
     if (!colNames.has("cancelledAt")) alterStatements.push('ALTER TABLE "Event" ADD COLUMN "cancelledAt" DATETIME');
     if (!colNames.has("cancelCause")) alterStatements.push('ALTER TABLE "Event" ADD COLUMN "cancelCause" TEXT');
@@ -874,6 +891,8 @@ async function main() {
     'CREATE INDEX IF NOT EXISTS "EventApplication_eventId_status_idx" ON "EventApplication"("eventId", "status")',
     'CREATE INDEX IF NOT EXISTS "EventApplication_storeId_idx" ON "EventApplication"("storeId")',
     'CREATE INDEX IF NOT EXISTS "EventOffsiteVendor_eventId_idx" ON "EventOffsiteVendor"("eventId")',
+    'CREATE UNIQUE INDEX IF NOT EXISTS "EventSurveyResponse_applicationId_key" ON "EventSurveyResponse"("applicationId")',
+    'CREATE INDEX IF NOT EXISTS "EventSurveyResponse_eventId_idx" ON "EventSurveyResponse"("eventId")',
     'CREATE INDEX IF NOT EXISTS "EventApplicationMessage_applicationId_createdAt_idx" ON "EventApplicationMessage"("applicationId", "createdAt")',
     'CREATE UNIQUE INDEX IF NOT EXISTS "EventApplicationDocument_applicationId_documentId_key" ON "EventApplicationDocument"("applicationId", "documentId")',
     'CREATE INDEX IF NOT EXISTS "EventApplicationDocument_applicationId_idx" ON "EventApplicationDocument"("applicationId")',
