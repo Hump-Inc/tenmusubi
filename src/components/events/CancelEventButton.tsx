@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { weatherRefundSentence } from "@/lib/eventWeather";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -100,9 +101,9 @@ export function CancelEventButton({
             {
               value: "weather" as const,
               label: "天候・災害など（主催者・出店者の責めによらない）",
-              refund: `出店料の${weatherPercent}%を返金`,
+              refund: weatherRefundSentence(weatherPercent) ?? `出店料の${weatherPercent}%を返金します`,
             },
-            { value: "organizer" as const, label: "主催者の都合", refund: "出店料を全額返金" },
+            { value: "organizer" as const, label: "主催者の都合", refund: "出店料を全額返金します" },
           ].map((o) => (
             <label
               key={o.value}

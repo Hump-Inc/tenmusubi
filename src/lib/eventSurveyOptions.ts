@@ -39,8 +39,11 @@ export function optionLabel(options: readonly Option[], id: string | null | unde
   return options.find((o) => o.id === id)?.label ?? null;
 }
 
-/** 回答を受け付ける期間（開催の終了から）。古い募集にいつまでも答えられないようにする */
-export const SURVEY_OPEN_DAYS = 30;
+/**
+ * 回答を受け付ける期間（開催の終了から）。古い募集にいつまでも答えられないようにする。
+ * 当初30日だったが、そこまで書き直せる必要はないとの指摘で7日に（2026-12-17 MTG）
+ */
+export const SURVEY_OPEN_DAYS = 7;
 const DAY = 24 * 60 * 60 * 1000;
 
 export const SURVEY_COMMENT_MAX = 1000;

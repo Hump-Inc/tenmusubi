@@ -6,11 +6,12 @@ import { sendSurveyRequests } from "@/lib/eventSurvey";
  * 開催が終わった募集の出店者へ、開催後アンケートの依頼を送る。1日1回（9時）、Vercel Cron から叩かれる。
  *
  * 夜まで続くイベントもあるので、終了から6時間以上たったものだけ送る（夕方に終われば翌朝届く）。
- * 公開から時間のたった募集にまとめて届かないよう、終了から7日を過ぎたものは対象にしない。
+ * 公開から時間のたった募集にまとめて届かないよう、終了から3日を過ぎたものは対象にしない。
  * 主催者が画面から先に送っていれば Event.surveyRequestedAt が入っているので送らない。
  */
 const MIN_HOURS_AFTER_END = 6;
-const MAX_DAYS_AFTER_END = 7;
+// 受付は終了から7日（SURVEY_OPEN_DAYS）。遅れて送っても答える日数が残るよう、送るのは3日目まで
+const MAX_DAYS_AFTER_END = 3;
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;

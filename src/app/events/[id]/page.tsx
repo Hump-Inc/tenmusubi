@@ -38,6 +38,7 @@ import {
   rainPolicyLabel,
   decisionDeadlineLabel,
   weatherRefundLabel,
+  weatherRefundSentence,
 } from "@/lib/eventWeather";
 import { SHOW_ORGANIZER_PAST_EVENTS, EVENT_PAYMENTS_ENABLED } from "@/lib/constants";
 import { getOrganizerRecord } from "@/lib/organizerRecord";
@@ -427,7 +428,7 @@ export default async function EventDetailPage({
                     <span className="block text-xs font-normal text-gray-600 mt-0.5">
                       中止の判断: {decisionDeadlineLabel(event.weatherDecisionDaysBefore, event.weatherDecisionHour)}
                       {weatherRefundLabel(event.weatherRefundPercent) &&
-                        ` ・ 天候で中止の場合は出店料を${weatherRefundLabel(event.weatherRefundPercent)}`}
+                        ` ・ 天候で中止の場合の出店料: ${weatherRefundLabel(event.weatherRefundPercent)}`}
                     </span>
                   </>
                 ) : (
@@ -491,8 +492,8 @@ export default async function EventDetailPage({
               <h2 className="mb-3 font-bold text-gray-900">キャンセルについて</h2>
               <p className="text-sm leading-relaxed text-gray-700">
                 出店が決まったあとの取りやめは、開催15日前まで無料です。それ以降は時期に応じてキャンセル料がかかります。
-                天候などで中止になった場合は、出店料を
-                {weatherRefundLabel(event.weatherRefundPercent) ?? "募集の条件に沿って返金"}します。
+                天候などで中止になった場合は、
+                {weatherRefundSentence(event.weatherRefundPercent) ?? "出店料を募集の条件に沿って返金します"}。
               </p>
               <Link
                 href="/cancel-policy"

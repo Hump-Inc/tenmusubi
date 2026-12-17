@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { CANCELLATION_POLICY_IS_DRAFT } from "@/lib/cancellationPolicy";
-import { weatherRefundLabel } from "@/lib/eventWeather";
+import { weatherRefundSentence } from "@/lib/eventWeather";
 
 /**
  * キャンセル規定の要点と同意欄。出店者は応募の前に、主催者は出店を決定する前に、
@@ -21,7 +21,7 @@ export function PolicyAgreement({
   agreed: boolean;
   onChange: (agreed: boolean) => void;
 }) {
-  const weather = weatherRefundLabel(weatherRefundPercent);
+  const weather = weatherRefundSentence(weatherRefundPercent);
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
       <p className="text-sm font-medium text-gray-900">
@@ -36,10 +36,12 @@ export function PolicyAgreement({
         <li>出店者都合の取りやめは、開催15日前まで無料。14日前から30%、7日前から50%、前日・当日は100%</li>
         <li>主催者都合の取り消し・募集の中止は、出店料を全額返金</li>
         <li>
-          天候などで中止になった場合、この募集では出店料を
-          {weather ?? "（募集ページに記載の割合で）"}
-          {weather ? "します" : "返金します"}
-          {weatherRefundPercent != null && weatherRefundPercent < 100 && "（出店者の承認を経て返金）"}
+          天候などで中止になった場合、この募集では
+          {weather ?? "出店料を募集ページに記載の割合で返金します"}
+          {weatherRefundPercent != null &&
+            weatherRefundPercent > 0 &&
+            weatherRefundPercent < 100 &&
+            "（出店者の承認を経て返金）"}
         </li>
         <li>連絡のない不出店は100%。あわせて一定期間、応募を停止します</li>
         <li>

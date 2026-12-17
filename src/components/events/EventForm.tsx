@@ -39,7 +39,8 @@ import { jst } from "@/lib/eventFormat";
 import {
   RAIN_POLICIES,
   DECISION_DAY_OPTIONS,
-  WEATHER_REFUND_OPTIONS,
+  WEATHER_REFUND_PRESETS,
+  weatherRefundLabel,
 } from "@/lib/eventWeather";
 
 export interface FeeTierRow {
@@ -875,24 +876,39 @@ export function EventForm({
             <Label>
               天候で中止になった場合の出店料 <span className="text-red-500">*</span>
             </Label>
-            <div className="flex flex-wrap gap-2">
-              {WEATHER_REFUND_OPTIONS.map((o) => (
-                <button
-                  key={o.value}
-                  type="button"
-                  onClick={() => set("weatherRefundPercent", String(o.value))}
-                  className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                    form.weatherRefundPercent === String(o.value)
-                      ? "border-orange-500 bg-orange-50 text-orange-700"
-                      : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
-                  }`}
-                >
-                  {o.label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-gray-600">出店料の</span>
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100}
+                step={1}
+                value={form.weatherRefundPercent}
+                onChange={(e) => set("weatherRefundPercent", e.target.value)}
+                className="w-[90px]"
+                aria-label="天候で中止になった場合に返金する割合（%）"
+              />
+              <span className="text-sm text-gray-600">%を返金する</span>
+              <div className="flex flex-wrap gap-1.5">
+                {WEATHER_REFUND_PRESETS.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => set("weatherRefundPercent", String(v))}
+                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                      form.weatherRefundPercent === String(v)
+                        ? "border-orange-500 bg-orange-50 text-orange-700"
+                        : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                    }`}
+                  >
+                    {weatherRefundLabel(v)}
+                  </button>
+                ))}
+              </div>
             </div>
             <p className="text-xs text-gray-500">
-              会場を借りている場合などは半額返金を選べます。出店者が天候を理由に自分で出店を見送った場合は、この対象になりません。
+              0〜100%で自由に決められます（会場のデポジットがかかる場合など）。募集ページと応募時の同意欄に表示され、出店者はこの条件を見て応募します。出店者が天候を理由に自分で出店を見送った場合は、この対象になりません。
             </p>
           </div>
         </CardContent>

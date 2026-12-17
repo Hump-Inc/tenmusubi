@@ -199,7 +199,7 @@ export default function OrganizerGuidePage() {
               <b>中止を判断する期限</b>：「いつ」「何時」までに出店者へ知らせるか。
               出店者は数日前には仕入れを済ませるので、募集の時点で約束します。
             </li>
-            <li><b>天候で中止になった場合の出店料</b>：全額返金か半額返金。</li>
+            <li><b>天候で中止になった場合の出店料</b>：返金する割合を0〜100%で入力（全額・70%・半額・返金なし などから選ぶこともできます）。応募が入った後は割合を下げられません。</li>
           </ul>
           <Shot src="form-rain.png" alt="雨天時の扱い" width={921} height={645} />
 
@@ -322,7 +322,7 @@ export default function OrganizerGuidePage() {
                 <tr className="border-b border-gray-200">
                   <td className="py-2 pr-3">天候で中止する</td>
                   <td className="py-2 pr-3">募集で約束した期限までに中止し、出店者に知らせる</td>
-                  <td className="py-2">募集で決めた全額／半額</td>
+                  <td className="py-2">募集で決めた割合（0〜100%）</td>
                 </tr>
               </tbody>
             </table>

@@ -6,8 +6,9 @@
  * 規定より先に、募集の入力項目として必須にしている。
  *
  * 中止時の出店料の扱いは、悪天候で中止でも主催者は場所を借りているため半額を
- * 払う慣行が多い（2026-09-03 MTG）。主催者が選べる形にしてあるが、選択制にするか
- * 一律にするかは法的な位置づけの確認待ち（2026-09-10 MTG で継続審議）。
+ * 払う慣行が多い（2026-09-03 MTG）。当初は全額・半額の2択だったが、2026-12-17 MTG で
+ * 主催者が返金の割合（0〜100%）を自由に入力できるようにした。応募の時点で募集ページに
+ * 明示されていれば、会場のデポジットなど主催者側の事情に合わせてよい、という判断。
  */
 
 export const RAIN_POLICIES = [
@@ -18,10 +19,12 @@ export const RAIN_POLICIES = [
 
 export type RainPolicy = (typeof RAIN_POLICIES)[number]["value"];
 
-export const WEATHER_REFUND_OPTIONS = [
-  { value: 100, label: "全額返金" },
-  { value: 50, label: "半額返金" },
-] as const;
+// 入力欄の横に出す、よく使う割合。これ以外の値も入れられる
+export const WEATHER_REFUND_PRESETS = [100, 70, 50, 0] as const;
+
+export function isValidWeatherRefundPercent(value: number): boolean {
+  return Number.isInteger(value) && value >= 0 && value <= 100;
+}
 
 // 判断期限の「何日前」。当日〜3日前まで。それより前に天気は読めない。
 export const DECISION_DAY_OPTIONS = [
@@ -42,8 +45,20 @@ export function rainPolicyLabel(value: string | null | undefined): string | null
   return RAIN_POLICIES.find((p) => p.value === value)?.label ?? null;
 }
 
+/** 「全額返金」「70%返金」「返金なし」 */
 export function weatherRefundLabel(value: number | null | undefined): string | null {
-  return WEATHER_REFUND_OPTIONS.find((o) => o.value === value)?.label ?? null;
+  if (value === null || value === undefined || !isValidWeatherRefundPercent(value)) return null;
+  if (value === 100) return "全額返金";
+  if (value === 0) return "返金なし";
+  return `${value}%返金`;
+}
+
+/** 文の中で使う形。「出店料を全額返金します」「出店料の70%を返金します」「出店料は返金しません」 */
+export function weatherRefundSentence(value: number | null | undefined): string | null {
+  if (value === null || value === undefined || !isValidWeatherRefundPercent(value)) return null;
+  if (value === 100) return "出店料を全額返金します";
+  if (value === 0) return "出店料は返金しません";
+  return `出店料の${value}%を返金します`;
 }
 
 /** 「開催前日 18時まで」 */
@@ -98,9 +113,10 @@ export function parseWeatherPolicy(
     return { error: "中止を判断する期限は、開始時刻より前にしてください" };
   }
 
-  const refund = Number(body.weatherRefundPercent);
-  if (!WEATHER_REFUND_OPTIONS.some((o) => o.value === refund)) {
-    return { error: "中止になった場合の出店料の扱いを選んでください" };
+  const raw = body.weatherRefundPercent;
+  const refund = raw === "" || raw === null || raw === undefined ? NaN : Number(raw);
+  if (!isValidWeatherRefundPercent(refund)) {
+    return { error: "中止になった場合に返金する割合を、0〜100の整数で入力してください" };
   }
 
   return {
