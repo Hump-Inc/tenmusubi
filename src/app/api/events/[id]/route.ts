@@ -160,6 +160,25 @@ export async function PUT(
     if ("error" in weather) {
       return NextResponse.json({ error: weather.error }, { status: 400 });
     }
+    // 中止時の返金割合は、出店者が応募時に見て同意した条件（キャンセル規定 第4条）。
+    // 応募がある募集では、出店者に不利な方向（割合を下げる）へは変えられない。運営は例外
+    const currentRefund = result.event.weatherRefundPercent ?? 100;
+    if (
+      weather.value.weatherRefundPercent < currentRefund &&
+      result.event.organizer.userId === session.user.id
+    ) {
+      const active = await prisma.eventApplication.count({
+        where: { eventId: id, status: { in: ACTIVE_APPLICATION_STATUSES } },
+      });
+      if (active > 0) {
+        return NextResponse.json(
+          {
+            error: `応募がある募集では、天候で中止になった場合の返金の割合を下げられません（いまは${currentRefund}%）。上げることはできます`,
+          },
+          { status: 400 }
+        );
+      }
+    }
     if (exhibitFee === null || exhibitFee < 0) {
       return NextResponse.json(
         { error: "出店料を入力してください（無料の場合は0）" },

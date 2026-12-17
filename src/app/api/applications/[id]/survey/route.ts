@@ -74,7 +74,7 @@ export async function PUT(
     }
     if (!canAnswerSurvey(application, eventDates)) {
       return NextResponse.json(
-        { error: "このアンケートはいま回答できません（出店が決まった募集の開催後、30日間だけ受け付けます）" },
+        { error: "このアンケートはいま回答できません（出店が決まった募集の開催後、7日間だけ受け付けます）" },
         { status: 400 }
       );
     }

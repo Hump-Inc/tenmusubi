@@ -111,6 +111,8 @@ npm run migrate:prod
 - 出店者は応募時、主催者は「出店を決定する」時に同意する。どの版にいつ同意したかを
   `EventApplication.policyVersion` / `vendorPolicyAgreedAt` / `organizerPolicyAgreedAt` に残す
 - **文面を変えたら `CANCELLATION_POLICY_VERSION` を上げ、同意欄の要点（`PolicyAgreement.tsx`）も直す**
+- 天候などによる中止の返金割合（`Event.weatherRefundPercent`）は、主催者が募集ごとに 0〜100% で入力する（2026-12-17 MTG。それまでは全額・半額の2択）。
+  応募がある募集では下げられない（`/api/events/[id]` の PUT。運営は例外）。出店者都合の段階制（第2条）はそのまま
 - 文面を草案に戻して確認を取り直す間だけ `CANCELLATION_POLICY_IS_DRAFT` を true にする（ページと同意欄に「草案」と出る）
 
 ## イベント掲載と開催カレンダー
@@ -157,8 +159,8 @@ npm run migrate:prod
 開催後に出店者へ客数・売上の感触・出店料の感じ方を聞き、主催者が次回の出店料や呼ぶ店を決める材料にする（2026-12-11 MTG）。
 
 - 回答は `EventSurveyResponse`（出店決定の応募ごとに1件）。売上は金額ではなく幅で聞き、答えなくてもよい。回答は店名つきで主催者に見える
-- 依頼は `/api/cron/event-surveys`（毎日 9:00 JST）が、終了から6時間〜7日の募集に1回だけ送る（`Event.surveyRequestedAt`）。主催者が画面から先に送ることもできる
-- 受付は開催終了から30日間。期間中は書き直せる
+- 依頼は `/api/cron/event-surveys`（毎日 9:00 JST）が、終了から6時間〜3日の募集に1回だけ送る（`Event.surveyRequestedAt`）。主催者が画面から先に送ることもできる
+- 受付は開催終了から7日間（2026-12-17 MTG で30日から短縮）。期間中は書き直せる
 - 選択肢・検証・集計は `src/lib/eventSurveyOptions.ts`（画面からも読むので DB・メールの処理を置かない）。依頼の送信は `src/lib/eventSurvey.ts`
 - 画面: 出店者 `/events/applications/[id]/survey`、主催者 `/events/[id]/survey`（業種ごとの集計つき）
 

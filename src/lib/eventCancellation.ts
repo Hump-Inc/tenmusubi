@@ -613,8 +613,11 @@ async function proposeWeatherRefund(ctx: Context, c: EventCancellation, refund: 
 
   await post(
     ctx,
-    `天候などによる中止のため、出店料の${percent}%（${yen(refund)}）を返金する内容です。` +
-      `出店者が承認すると返金します。${CANCELLATION_RESPONSE_DAYS}日以内に承認がない場合も、この金額で確定します。` +
+    (refund > 0
+      ? `天候などによる中止のため、出店料の${percent}%（${yen(refund)}）を返金する内容です。` +
+        `出店者が承認すると返金します。${CANCELLATION_RESPONSE_DAYS}日以内に承認がない場合も、この金額で確定します。`
+      : "天候などによる中止です。この募集は中止の場合に出店料を返金しない条件のため、返金はありません。" +
+        `出店者が承認すると確定します。${CANCELLATION_RESPONSE_DAYS}日以内に承認がない場合も、この内容で確定します。`) +
       "中止の理由に納得できない場合は「合意できない」から運営に判断を求めてください。それまで主催者への入金は行いません。",
     [{ userId: ctx.store.ownerId, title: `募集の中止による返金の確認をお願いします: ${ctx.event.title}` }]
   );
